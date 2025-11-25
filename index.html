@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Location Manager</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Welcome to Business Location Manager</h2>
+            <div class="login-form">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="loginUsername" class="form-control" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter password">
+                </div>
+                <div id="loginError" class="error-message"></div>
+                <button class="btn btn--primary btn--full-width" onclick="handleLogin()">Login</button>
+                <button class="btn btn--secondary btn--full-width" onclick="handleGuestLogin()">Continue as Guest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Address Modal -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="editModalTitle">Edit Location</h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Business Name</label>
+                    <input type="text" id="editBusinessName" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <input type="text" id="editAddress" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Latitude</label>
+                    <input type="number" step="any" id="editLat" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Longitude</label>
+                    <input type="number" step="any" id="editLng" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Zone Assignment</label>
+                    <select id="editZone" class="form-control">
+                        <option value="auto">Auto-assign</option>
+                    </select>
+                </div>
+                <div id="editError" class="error-message"></div>
+                <div class="modal-actions">
+                    <button class="btn btn--secondary" onclick="closeEditModal()">Cancel</button>
+                    <button class="btn btn--primary" onclick="saveLocation()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zone Settings Modal -->
+    <div id="zoneModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Zone Settings</h3>
+                <button class="close-btn" onclick="closeZoneModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Maximum Addresses per Zone</label>
+                    <input type="number" id="maxPerZone" class="form-control" min="1" value="30">
+                    <button class="btn btn--primary" style="margin-top: 8px;" onclick="updateMaxPerZone()">Apply</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Zones</label>
+                    <input type="number" id="numZones" class="form-control" min="1" max="12" value="8">
+                    <button class="btn btn--primary" style="margin-top: 8px;" onclick="updateNumZones()">Recalibrate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden"></div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>Business Location Manager</h1>
+            </div>
+            <div class="header-right">
+                <span id="userInfo" class="user-info"></span>
+                <button class="btn btn--secondary btn--sm" onclick="openZoneModal()">Zone Settings</button>
+                <button class="btn btn--outline btn--sm" onclick="handleLogout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Section -->
+            <div class="map-section">
+                <div id="map"></div>
+                <div class="zone-legend">
+                    <h3>Zones</h3>
+                    <div id="zoneLegend"></div>
+                </div>
+            </div>
+
+            <!-- Address Management Panel -->
+            <div class="address-panel">
+                <div class="panel-header">
+                    <h2>Locations</h2>
+                    <div class="panel-controls">
+                        <select id="sortBy" class="form-control" onchange="sortAddresses()">
+                            <option value="name-asc">Name (A-Z)</option>
+                            <option value="name-desc">Name (Z-A)</option>
+                            <option value="zone">Zone</option>
+                            <option value="distance">Distance from Center</option>
+                        </select>
+                        <button class="btn btn--primary" onclick="openAddModal()">+ Add Address</button>
+                        <button class="btn btn--secondary" onclick="recalibrateZones()">Recalibrate Zones</button>
+                    </div>
+                </div>
+                <div class="address-list" id="addressList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
